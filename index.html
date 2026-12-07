@@ -3,841 +3,2558 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minimal UI Sandbox Builder</title>
+  <title>Haishoku Jiten — 348 Color Themes by Sanzo Wada</title>
+  <!-- Google Fonts: Inter & JetBrains Mono for crisp editorial & technical typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
   <style>
-    /* =========================================================
-       1. OUTER SHELL STYLES (Isolated from Sandbox Theme)
-       ========================================================= */
-    *, *::before, *::after { box-sizing: border-box; }
+    /* ==========================================================================
+       CSS VARIABLES & THEME TOKENS
+       Dynamically updated when previewing any of the 348 Sanzo Wada palettes
+       ========================================================================== */
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #eeebe3;
+      --text: #1c1b18;
+      --text-muted: #5c5952;
+      --accent: #2d5a4c;
+      --accent-text: #ffffff;
+      --accent-2: #c27544;
+      --accent-3: #b5b1d8;
+      --border: rgba(28, 27, 24, 0.14);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f0f11;
-      color: #f4f4f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
       line-height: 1.5;
-      padding: 24px 16px 80px;
+      transition: background-color var(--transition), color var(--transition);
+      min-height: 100vh;
+      padding-bottom: 110px; /* Room for floating active theme bar */
     }
 
-    .app-container {
-      max-width: 960px;
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* ==========================================================================
+       LAYOUT & CONTAINER
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1380px;
       margin: 0 auto;
+      padding: 0 20px;
     }
 
-    .app-header {
+    /* ==========================================================================
+       HEADER SECTION
+       ========================================================================== */
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface);
+      padding: 28px 0;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .header-inner {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .app-header h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .app-header p {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
-      color: #a1a1aa;
-    }
-
-    /* Toolbar Controls */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      background: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
+      gap: 20px;
     }
 
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
+    .brand-group {
+      max-width: 720px;
     }
 
-    .btn {
-      appearance: none;
-      border: 1px solid #3f3f46;
-      background: #27272a;
-      color: #f4f4f5;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .btn:hover { background: #3f3f46; }
-    .btn-primary { background: #f97316; border-color: #f97316; color: #111; }
-    .btn-primary:hover { background: #fb923c; }
-    .btn-danger { color: #fca5a5; border-color: #7f1d1d; background: #2a1515; }
-    .btn-danger:hover { background: #451a1a; }
-
-    /* Custom Color Picker Bar */
-    .color-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      background: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-    }
-
-    .picker-item {
-      display: flex;
+    .eyebrow {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: #222226;
-      border: 1px solid #323238;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-    }
-
-    .picker-item label {
-      color: #d4d4d8;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .picker-item input[type="color"] {
-      width: 24px;
-      height: 24px;
-      border: none;
-      padding: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .hex-readout {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.75rem;
-      color: #a1a1aa;
+      font-size: 0.78rem;
+      font-weight: 700;
       text-transform: uppercase;
-    }
-
-    /* =========================================================
-       2. SCOPED SANDBOX CANVAS & ELEMENTS (--sb-* Variables)
-       ========================================================= */
-    #sandboxCanvas {
-      --sb-bg: #161618;
-      --sb-surface: #222226;
-      --sb-accent: #f97316;
-      --sb-accent-2: #38bdf8;
-      --sb-text: #f4f4f5;
-      --sb-text-muted: #c4c4cc;
-      --sb-surface-text: #f4f4f5;
-      --sb-surface-muted: #c4c4cc;
-      --sb-accent-text: #111111;
-      --sb-accent-2-text: #111111;
-      --sb-border: rgba(255, 255, 255, 0.16);
-
-      background-color: var(--sb-bg);
-      color: var(--sb-text);
-      border: 1px solid var(--sb-border);
-      border-radius: 14px;
-      padding: 24px;
-      min-height: 360px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .sb-empty {
-      margin: auto;
-      text-align: center;
-      color: var(--sb-text-muted);
-      font-size: 0.9rem;
-    }
-
-    /* Wrapper for every added element */
-    .sb-item {
-      position: relative;
-      border-radius: 10px;
-      transition: transform 0.15s ease;
-    }
-
-    .sb-item:hover .sb-controls,
-    .sb-item:focus-within .sb-controls {
-      opacity: 1;
-    }
-
-    /* Floating reorder / delete pill */
-    .sb-controls {
-      position: absolute;
-      top: -11px;
-      right: 10px;
-      display: flex;
-      gap: 4px;
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      padding: 2px 6px;
-      border-radius: 6px;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-      z-index: 10;
-    }
-
-    .sb-ctrl-btn {
-      background: transparent;
-      border: none;
-      color: #e4e4e7;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 2px 5px;
-      border-radius: 4px;
-    }
-
-    .sb-ctrl-btn:hover { background: #3f3f46; }
-    .sb-ctrl-btn.del:hover { background: #dc2626; color: #fff; }
-
-    /* Inline editable focus ring */
-    [contenteditable="true"] {
-      outline: none;
-      border-radius: 4px;
-      transition: box-shadow 0.15s ease;
-    }
-
-    [contenteditable="true"]:hover {
-      box-shadow: 0 0 0 1px dashed var(--sb-border);
-    }
-
-    [contenteditable="true"]:focus {
-      box-shadow: 0 0 0 2px var(--sb-accent);
-    }
-
-    .contrast-pill {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.7rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      border: 1px solid var(--sb-border);
-      opacity: 0.85;
-      white-space: nowrap;
-    }
-
-    /* Element Type 1: Header */
-    .sb-header {
-      background-color: var(--sb-surface);
-      color: var(--sb-surface-text);
-      border: 1px solid var(--sb-border);
-      border-top: 3px solid var(--sb-accent-2);
-      padding: 14px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .sb-brand {
-      font-weight: 800;
-      font-size: 1.05rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .sb-brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: var(--sb-accent-2);
-      display: inline-block;
-    }
-
-    .sb-nav {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 0.85rem;
-      color: var(--sb-surface-muted);
-    }
-
-    .sb-header-cta {
-      background-color: var(--sb-accent);
-      color: var(--sb-accent-text);
-      font-weight: 700;
-      font-size: 0.8rem;
-      padding: 6px 14px;
-      border-radius: 6px;
-    }
-
-    /* Element Type 2: Body Copy */
-    .sb-body {
-      padding: 8px 4px;
-    }
-
-    .sb-eyebrow-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
       margin-bottom: 6px;
     }
 
-    .sb-eyebrow {
-      color: var(--sb-accent);
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .sb-body h2 {
-      margin: 0 0 8px;
-      font-size: 1.5rem;
-      line-height: 1.25;
-      color: var(--sb-text);
-    }
-
-    .sb-body p {
-      margin: 0;
-      font-size: 0.95rem;
-      color: var(--sb-text-muted);
-      max-width: 68ch;
-    }
-
-    .sb-inline-link {
-      color: var(--sb-accent);
-      text-decoration: underline;
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
       font-weight: 600;
     }
 
-    /* Element Type 3: Feature Box */
-    .sb-box {
-      background-color: var(--sb-surface);
-      color: var(--sb-surface-text);
-      border: 1px solid var(--sb-border);
-      padding: 18px 20px;
+    .site-title {
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 6px;
     }
 
-    .sb-box-top {
+    .site-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       BUTTONS & CONTROLS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      border-color: transparent;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 8px;
+    }
+
+    /* ==========================================================================
+       CONTROLS TOOLBAR (SEARCH, FILTER TABS, FAVORITES)
+       ========================================================================== */
+    .controls-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
+      gap: 14px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 420px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease, background-color var(--transition);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      line-height: 1;
+      padding: 4px;
+      display: none;
+    }
+
+    .clear-search.visible {
+      display: block;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
     }
 
-    .sb-badge {
-      background-color: var(--sb-accent);
-      color: var(--sb-accent-text);
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      text-transform: uppercase;
+    .tab-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background-color: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
     }
 
-    .sb-badge-secondary {
-      background-color: var(--sb-accent-2);
-      color: var(--sb-accent-2-text);
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .sb-box h3 {
-      margin: 0 0 6px;
-      font-size: 1.15rem;
-      color: var(--sb-surface-text);
-    }
-
-    .sb-box p {
-      margin: 0 0 14px;
-      font-size: 0.9rem;
-      color: var(--sb-surface-muted);
-    }
-
-    .sb-box-footer {
-      border-top: 1px solid var(--sb-border);
-      padding-top: 10px;
-      font-size: 0.8rem;
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 0.83rem;
       font-weight: 600;
-      color: var(--sb-accent);
+      color: var(--text-muted);
+      transition: all 0.18s ease;
     }
 
-    /* Element Type 4: Accent Banner */
-    .sb-banner {
-      background-color: var(--sb-accent);
-      color: var(--sb-accent-text);
-      padding: 14px 18px;
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .fav-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      transition: all 0.18s ease;
+    }
+
+    .fav-toggle.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0 6px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       PALETTE CARDS GRID
+       ========================================================================== */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 20px;
+      padding: 12px 0 36px;
+    }
+
+    .palette-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color var(--transition);
+    }
+
+    .palette-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .palette-card.is-active-theme {
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 3px rgba(45, 90, 76, 0.15), var(--shadow-lg);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .palette-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background-color: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .color-count-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .active-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .heart-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .heart-btn:hover {
+      background-color: var(--surface-alt);
+      color: #e11d48;
+    }
+
+    .heart-btn.favorited {
+      color: #e11d48;
+    }
+
+    /* Interactive Swatches Strip */
+    .swatch-strip {
+      display: flex;
+      height: 92px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .swatch-item {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8px;
+      cursor: pointer;
+      transition: flex 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .swatch-item:hover {
+      flex: 1.55;
+    }
+
+    .swatch-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.92;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    /* Swatch Legend List */
+    .swatch-details {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .swatch-row:hover {
+      background-color: var(--surface-alt);
+    }
+
+    .swatch-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .swatch-name {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .swatch-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .cmyk-tag {
+      display: none;
+    }
+
+    @media (min-width: 400px) {
+      .cmyk-tag {
+        display: inline;
+        opacity: 0.8;
+      }
+    }
+
+    /* Card Action Buttons */
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    /* ==========================================================================
+       STICKY FLOATING ACTIVE THEME BAR
+       ========================================================================== */
+    .active-theme-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(130%);
+      width: calc(100% - 32px);
+      max-width: 1120px;
+      z-index: 60;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--transition);
+    }
+
+    .active-theme-bar.visible {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .bar-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .bar-swatches {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bar-swatch-chip {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .bar-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .bar-roles {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       LOADING, EMPTY & ERROR STATES
+       ========================================================================== */
+    .state-box {
+      text-align: center;
+      padding: 64px 20px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 24px 0;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATION
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background-color: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideIn 0.22s ease forwards;
+    }
+
+    .toast-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .site-footer a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE UI SANDBOX / PLAYGROUND
+       ========================================================================== */
+    .sandbox-section {
+      margin: 24px 0 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .sandbox-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background-color: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sandbox-title-group h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sandbox-title-group p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sandbox-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sandbox-workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .sandbox-canvas {
+      --sb-bg: var(--bg);
+      --sb-surface: var(--surface);
+      --sb-surface-alt: var(--surface-alt);
+      --sb-text: var(--text);
+      --sb-surface-text: var(--text);
+      --sb-surface-muted: var(--text-muted);
+      --sb-text-muted: var(--text-muted);
+      --sb-accent: var(--accent);
+      --sb-accent-text: var(--accent-text);
+      --sb-accent-2: var(--accent-2);
+      --sb-accent-2-text: #ffffff;
+      --sb-accent-3: var(--accent-3);
+      --sb-border: var(--border);
+      padding: 24px;
+      background-color: var(--sb-bg);
+      color: var(--sb-text);
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .sandbox-empty {
+      text-align: center;
+      padding: 36px 16px;
+      border: 2px dashed var(--sb-border);
+      border-radius: var(--radius-sm);
+      color: var(--sb-text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Sandbox Elements */
+    .sb-item {
+      position: relative;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s ease;
+    }
+
+    .sb-item-controls {
+      position: absolute;
+      top: -12px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      background-color: var(--sb-surface);
+      color: var(--sb-text);
+      padding: 2px 4px;
+      border-radius: 6px;
+      border: 1px solid var(--sb-border);
+      box-shadow: var(--shadow);
+      z-index: 5;
+    }
+
+    .sb-item:hover .sb-item-controls,
+    .sb-item:focus-within .sb-item-controls {
+      opacity: 1;
+    }
+
+    .sb-ctrl-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--sb-text);
+    }
+
+    .sb-ctrl-btn:hover {
+      background-color: var(--sb-surface-alt);
+    }
+
+    .sb-ctrl-btn.del:hover {
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+
+    /* Element Types */
+    .sb-header-el {
+      background-color: var(--sb-surface);
+      border: 1px solid var(--sb-border);
+      border-top: 4px solid var(--sb-accent-2);
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sb-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sb-header-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--sb-accent);
+      box-shadow: 0 0 0 3px var(--sb-accent-2);
+      flex-shrink: 0;
+    }
+
+    .sb-header-brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: var(--sb-text);
+      outline: none;
+    }
+
+    .sb-wcag-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: var(--sb-surface-alt);
+      color: var(--sb-text);
+      border: 1px solid var(--sb-border);
+    }
+
+    .sb-header-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--sb-text-muted);
+    }
+
+    .sb-header-nav .btn-primary {
+      background-color: var(--sb-accent);
+      color: var(--sb-accent-text);
+      border-color: transparent;
+    }
+
+    .sb-body-el {
+      background-color: transparent;
+      padding: 12px 6px;
+    }
+
+    .sb-body-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .sb-body-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sb-accent);
+      outline: none;
+    }
+
+    .sb-body-heading {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--sb-text);
+      outline: none;
+    }
+
+    .sb-body-text {
+      font-size: 0.95rem;
+      color: var(--sb-text-muted);
+      max-width: 72ch;
+      line-height: 1.65;
+      outline: none;
+    }
+
+    .sb-body-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--sb-accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      outline: none;
+    }
+
+    .sb-box-el {
+      background-color: var(--sb-surface);
+      color: var(--sb-surface-text);
+      border: 1px solid var(--sb-border);
+      border-left: 5px solid var(--sb-accent);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .sb-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .sb-box-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--sb-accent);
+      color: var(--sb-accent-text);
+      outline: none;
+    }
+
+    .sb-box-pill-2 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--sb-accent-2);
+      color: var(--sb-accent-2-text);
+    }
+
+    .sb-box-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--sb-surface-text);
+      outline: none;
+    }
+
+    .sb-box-desc {
+      font-size: 0.88rem;
+      color: var(--sb-surface-muted);
+      line-height: 1.6;
+      outline: none;
+    }
+
+    .sb-box-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--sb-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--sb-surface-muted);
+    }
+
+    .sb-box-action {
+      font-weight: 700;
+      color: var(--sb-accent);
+      outline: none;
+    }
+
+    .sb-accent-banner {
+      background-color: var(--sb-accent);
+      color: var(--sb-accent-text);
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
     }
 
     .sb-banner-left {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .sb-banner-tag {
-      background-color: var(--sb-accent-2);
-      color: var(--sb-accent-2-text);
+    .sb-banner-badge {
       font-size: 0.7rem;
       font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
       text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: var(--sb-accent-2);
+      color: var(--sb-accent-2-text);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      outline: none;
     }
 
     .sb-banner-text {
-      font-weight: 700;
-      font-size: 0.92rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .sb-banner-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .sb-banner-cta {
       background-color: var(--sb-surface);
       color: var(--sb-surface-text);
       border: 1px solid var(--sb-border);
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 6px 14px;
+      box-shadow: var(--shadow);
+      padding: 8px 14px;
       border-radius: 6px;
-    }
-
-    /* Toast notification */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #f4f4f5;
-      color: #111;
       font-size: 0.82rem;
-      font-weight: 600;
-      padding: 10px 16px;
-      border-radius: 8px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-      opacity: 0;
-      transform: translateY(8px);
-      pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
+      font-weight: 700;
+      outline: none;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    [contenteditable="true"]:focus {
+      box-shadow: 0 0 0 2px var(--sb-accent);
+      border-radius: 4px;
+    }
+
+    .sandbox-preset-select {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sandbox-preset-select:hover,
+    .sandbox-preset-select:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .swatch-item:focus-visible,
+    .swatch-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 8px 0 36px;
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 640px) {
+      .site-header {
+        padding: 18px 0;
+      }
+      .controls-bar {
+        padding: 10px 0;
+      }
+      .controls-grid {
+        gap: 8px;
+      }
+      .search-box {
+        flex: 1 1 100%;
+        max-width: 100%;
+      }
+      .search-input {
+        padding: 8px 32px 8px 34px;
+        font-size: 0.84rem;
+      }
+      .filter-group {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .filter-group::-webkit-scrollbar {
+        display: none;
+      }
+      .tab-pills {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+      .tab-btn {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+      }
+      .fav-toggle {
+        padding: 7px 11px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .card-actions {
+        grid-template-columns: 1fr;
+      }
+      .active-theme-bar {
+        padding: 10px 12px;
+        bottom: 10px;
+        gap: 8px;
+      }
+      .bar-roles {
+        display: block;
+        font-size: 0.72rem;
+        line-height: 1.35;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <header class="app-header">
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="eyebrow">
+          <span>Sanzo Wada (1933–1934)</span>
+          <span id="totalBadge" class="badge-count">348 Themes</span>
+        </div>
+        <h1 class="site-title">Haishoku Jiten — 348 Color Themes by Sanzo Wada</h1>
+        <p class="site-subtitle">
+          Interactive web theme explorer based on <em>A Dictionary of Color Combinations</em>. Click any swatch to copy HEX, or preview any palette directly inside the <strong>Live UI Sandbox</strong>.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="randomThemeBtn" class="btn" title="Apply a random combination to the Live UI Sandbox">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+          Random Theme
+        </button>
+        <button id="resetThemeBtn" class="btn btn-primary" title="Restore default sandbox theme">
+          Reset Theme
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Search & Filter Controls -->
+  <section class="controls-bar" aria-label="Filter and search color palettes">
+    <div class="container controls-grid">
+      <div class="search-box">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="text"
+          placeholder="Search #47, 'Benzol Green', 'Lavender', or #C27544..."
+          aria-label="Search palettes by number, color name, or hex code"
+        />
+        <button id="clearSearchBtn" class="clear-search" aria-label="Clear search">&times;</button>
+      </div>
+
+      <div class="filter-group">
+        <div class="tab-pills" role="tablist" aria-label="Filter by number of colors">
+          <button class="tab-btn active" data-filter="all" role="tab" aria-selected="true">All (348)</button>
+          <button class="tab-btn" data-filter="2" role="tab" aria-selected="false">2-Color (#1–120)</button>
+          <button class="tab-btn" data-filter="3" role="tab" aria-selected="false">3-Color (#121–240)</button>
+          <button class="tab-btn" data-filter="4" role="tab" aria-selected="false">4-Color (#241–348)</button>
+        </div>
+
+        <button id="favFilterBtn" class="fav-toggle" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Favorites (<span id="favCount">0</span>)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Area -->
+  <main class="container">
+    <!-- Interactive UI Sandbox -->
+    <section class="sandbox-section" aria-label="Interactive UI Theme Sandbox">
+      <div class="sandbox-header">
+        <div class="sandbox-title-group">
+          <h2>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+            Live UI Sandbox — Test Themes on Custom Elements
+          </h2>
+          <p>Add a header, body block, card box, or accent banner below (click any text to edit), then click <strong>Preview Theme</strong> on any palette to test it live.</p>
+        </div>
+        <div class="sandbox-toolbar">
+          <select id="presetSelect" class="sandbox-preset-select" aria-label="Load UI preset layout">
+            <option value="">Load Preset Layout...</option>
+            <option value="landing">Preset: Landing Hero</option>
+            <option value="editorial">Preset: Editorial Article</option>
+            <option value="showcase">Preset: Feature Showcase</option>
+          </select>
+          <button class="btn btn-sm" data-add-el="header">+ Add Header</button>
+          <button class="btn btn-sm" data-add-el="body">+ Add Body</button>
+          <button class="btn btn-sm" data-add-el="box">+ Add Box</button>
+          <button class="btn btn-sm" data-add-el="banner">+ Add Accent Banner</button>
+          <button id="copySandboxCssBtn" class="btn btn-sm btn-primary" title="Copy active --sb-* CSS variables">Copy Sandbox CSS</button>
+          <button id="clearSandboxBtn" class="btn btn-sm" title="Clear all sandbox elements">Clear</button>
+        </div>
+      </div>
+
+      <div class="sandbox-workspace">
+        <div id="sandboxCanvas" class="sandbox-canvas"></div>
+      </div>
+    </section>
+
+    <div class="results-meta">
+      <span id="resultsStatus">Loading 348 color combinations...</span>
+      <span>Tip: Click or press Enter on any swatch to copy its HEX code</span>
+    </div>
+
+    <!-- Loading / Error Container -->
+    <div id="statusContainer" class="state-box">
+      <div class="spinner"></div>
+      <h2>Fetching Sanzo Wada Color Dataset...</h2>
+      <p style="color: var(--text-muted); margin-top: 6px;">Assembling 159 archival swatches into 348 combinations.</p>
+    </div>
+
+    <!-- Palettes Grid -->
+    <div id="paletteGrid" class="palette-grid" hidden></div>
+    <div id="loadMoreWrap" class="load-more-wrap" hidden>
+      <button id="loadMoreBtn" class="btn">Load More Palettes</button>
+    </div>
+  </main>
+
+  <!-- Sticky Floating Active Theme Bar -->
+  <aside id="activeThemeBar" class="active-theme-bar" aria-label="Active live theme controls">
+    <div class="bar-info">
+      <div id="barSwatches" class="bar-swatches"></div>
       <div>
-        <h1>UI Sandbox Builder</h1>
-        <p>Add elements, click any text to edit inline, and test custom color tokens with automatic WCAG ink.</p>
+        <div id="barTitle" class="bar-title">Sandbox Theme: Palette #1</div>
+        <div id="barRoles" class="bar-roles">BG: #FFFFFF | Surface: #EEEEEE | Accent: #2D5A4C</div>
       </div>
-      <div class="btn-group">
-        <button class="btn" id="btnRotate">Rotate Colors</button>
-        <button class="btn btn-primary" id="btnCopyCss">Copy CSS Variables</button>
-      </div>
-    </header>
+    </div>
 
-    <!-- Custom Color Picker Bar -->
-    <section class="color-bar" aria-label="Theme Color Pickers">
-      <div class="picker-item">
-        <input type="color" id="pickBg" value="#161618" />
-        <label for="pickBg">Background</label>
-        <span class="hex-readout" id="hexBg">#161618</span>
-      </div>
-      <div class="picker-item">
-        <input type="color" id="pickSurface" value="#222226" />
-        <label for="pickSurface">Surface</label>
-        <span class="hex-readout" id="hexSurface">#222226</span>
-      </div>
-      <div class="picker-item">
-        <input type="color" id="pickAccent" value="#f97316" />
-        <label for="pickAccent">Accent 1</label>
-        <span class="hex-readout" id="hexAccent">#F97316</span>
-      </div>
-      <div class="picker-item">
-        <input type="color" id="pickAccent2" value="#38bdf8" />
-        <label for="pickAccent2">Accent 2</label>
-        <span class="hex-readout" id="hexAccent2">#38BDF8</span>
-      </div>
-    </section>
+    <div class="bar-actions">
+      <button id="prevPaletteBtn" class="btn btn-sm" title="Previous Palette (Left Arrow)">← Prev</button>
+      <button id="nextPaletteBtn" class="btn btn-sm" title="Next Palette (Right Arrow)">Next →</button>
+      <button id="swapRoleBtn" class="btn btn-sm" title="Cycle which color is Background, Surface, and Accent">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+        Swap Roles
+      </button>
+      <button id="barCopyCssBtn" class="btn btn-sm btn-primary">Copy CSS Variables</button>
+      <button id="barCopyJsonBtn" class="btn btn-sm">Copy JSON</button>
+      <button id="barResetBtn" class="btn btn-sm" aria-label="Reset theme">Reset</button>
+    </div>
+  </aside>
 
-    <!-- Element Builder Toolbar -->
-    <section class="toolbar" aria-label="Sandbox Elements">
-      <div class="btn-group">
-        <button class="btn" data-add="header">+ Header</button>
-        <button class="btn" data-add="body">+ Body</button>
-        <button class="btn" data-add="box">+ Feature Box</button>
-        <button class="btn" data-add="banner">+ Accent Banner</button>
-      </div>
-      <div class="btn-group">
-        <button class="btn" id="btnResetDemo">Reset Demo</button>
-        <button class="btn btn-danger" id="btnClear">Clear</button>
-      </div>
-    </section>
-
-    <!-- Scoped Sandbox Preview Area -->
-    <main id="sandboxCanvas" aria-live="polite"></main>
-  </div>
-
-  <div class="toast" id="toast">Copied to clipboard!</div>
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Color combinations from Sanzo Wada’s <em>Haishoku Sōkan</em> (1933–1934) via the MIT-licensed
+        <a href="https://github.com/mattdesl/dictionary-of-colour-combinations" target="_blank" rel="noopener noreferrer">dictionary-of-colour-combinations</a> dataset.
+      </p>
+    </div>
+  </footer>
 
   <script>
-    // =========================================================
-    // 1. STATE & DEFAULT ELEMENTS
-    // =========================================================
-    const DEFAULT_ELEMENTS = [
-      {
-        id: 'el-1',
-        type: 'header',
-        brand: 'Studio Archive',
-        nav1: 'Palettes',
-        nav2: 'About',
-        cta: 'Subscribe'
-      },
-      {
-        id: 'el-2',
-        type: 'body',
-        eyebrow: 'Typography & Contrast',
-        heading: 'Test Your Palette in a Live Layout',
-        text: 'Click directly on any heading, paragraph, or button label to edit text inline. Use the color pickers above to test background, card surface, and accent contrast in real time.',
-        linkText: 'Explore color tokens →'
-      },
-      {
-        id: 'el-3',
-        type: 'box',
-        badge: 'Surface Card',
-        tag: 'Elevated',
-        title: 'Dedicated Surface Ink Calculation',
-        desc: 'Card text automatically computes readable contrast against --sb-surface even when the outer canvas has opposite brightness.',
-        footer: 'View Component Specs →'
-      },
-      {
-        id: 'el-4',
-        type: 'banner',
-        tag: 'Notice',
-        text: 'All four theme colors update scoped CSS custom properties without affecting the outer app.',
-        cta: 'Get Started'
-      }
-    ];
+    /**
+     * Haishoku Jiten — Interactive 348 Color Themes Explorer
+     * Fetches MIT-licensed Sanzo Wada dataset, groups 159 colors into Palettes #1–#348,
+     * and provides live WCAG-aware theme previewing, role cycling, search, filtering, and exports.
+     */
+    (function () {
+      'use strict';
 
-    let elements = structuredClone(DEFAULT_ELEMENTS);
-    let themeColors = {
-      bg: '#161618',
-      surface: '#222226',
-      accent: '#f97316',
-      accent2: '#38bdf8'
-    };
+      // Dataset URLs (Primary jsDelivr CDN + GitHub Raw fallback)
+      const DATA_URLS = [
+        'https://cdn.jsdelivr.net/npm/dictionary-of-colour-combinations@1.0.2/colors.json',
+        'https://raw.githubusercontent.com/mattdesl/dictionary-of-colour-combinations/master/colors.json'
+      ];
 
-    const canvas = document.getElementById('sandboxCanvas');
-    const toastEl = document.getElementById('toast');
+      const STORAGE_KEY_FAVS = 'haishoku_jiten_favorites_v1';
+      const BATCH_SIZE = 48;
 
-    // =========================================================
-    // 2. WCAG LUMINANCE & CONTRAST HELPERS
-    // =========================================================
-    function hexToRgb(hex) {
-      const clean = hex.replace('#', '');
-      return {
-        r: parseInt(clean.slice(0, 2), 16),
-        g: parseInt(clean.slice(2, 4), 16),
-        b: parseInt(clean.slice(4, 6), 16)
-      };
-    }
-
-    function getLuminance(hex) {
-      const { r, g, b } = hexToRgb(hex);
-      const toLinear = c => {
-        const s = c / 255;
-        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-      };
-      return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-    }
-
-    function getContrastRatio(hex1, hex2) {
-      const l1 = getLuminance(hex1);
-      const l2 = getLuminance(hex2);
-      const lighter = Math.max(l1, l2);
-      const darker = Math.min(l1, l2);
-      return ((lighter + 0.05) / (darker + 0.05)).toFixed(1);
-    }
-
-    function getReadableInk(bgHex) {
-      return getLuminance(bgHex) > 0.42 ? '#111111' : '#ffffff';
-    }
-
-    function mixHex(hex1, hex2, weight) {
-      const c1 = hexToRgb(hex1);
-      const c2 = hexToRgb(hex2);
-      const mix = (a, b) => Math.round(a * (1 - weight) + b * weight);
-      const toHex = n => n.toString(16).padStart(2, '0');
-      return `#${toHex(mix(c1.r, c2.r))}${toHex(mix(c1.g, c2.g))}${toHex(mix(c1.b, c2.b))}`;
-    }
-
-    // =========================================================
-    // 3. APPLY SCOPED CSS VARIABLES TO SANDBOX
-    // =========================================================
-    function applyTheme() {
-      const { bg, surface, accent, accent2 } = themeColors;
-
-      const text = getReadableInk(bg);
-      const textMuted = mixHex(text, bg, 0.2);
-
-      const surfaceText = getReadableInk(surface);
-      const surfaceMuted = mixHex(surfaceText, surface, 0.2);
-
-      const accentText = getReadableInk(accent);
-      const accent2Text = getReadableInk(accent2);
-      const border = getLuminance(bg) > 0.42 ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.16)';
-
-      const vars = {
-        '--sb-bg': bg,
-        '--sb-surface': surface,
-        '--sb-accent': accent,
-        '--sb-accent-2': accent2,
-        '--sb-text': text,
-        '--sb-text-muted': textMuted,
-        '--sb-surface-text': surfaceText,
-        '--sb-surface-muted': surfaceMuted,
-        '--sb-accent-text': accentText,
-        '--sb-accent-2-text': accent2Text,
-        '--sb-border': border
+      // Application State
+      const state = {
+        palettes: [],          // Array of { id: number, colors: Array<ColorObj> }
+        filtered: [],          // Filtered palettes
+        renderedCount: 0,      // Number of currently rendered cards in batch
+        filterCount: 'all',    // 'all' | '2' | '3' | '4'
+        searchQuery: '',       // Search string
+        favoritesOnly: false,  // Boolean toggle
+        favorites: new Set(),  // Set of palette IDs
+        activePaletteId: null, // Currently previewed palette ID
+        roleOffset: 0,         // Offset for cycling background/surface/accent assignments
+        sandboxElements: [
+          {
+            id: 1,
+            type: 'header',
+            brand: 'Studio Haishoku',
+            nav1: 'Archive',
+            nav2: 'Palettes',
+            cta: 'Subscribe'
+          },
+          {
+            id: 2,
+            type: 'body',
+            eyebrow: 'Editorial Section',
+            heading: 'Editorial Typography & Surface Contrast',
+            text: 'Use this sandbox to test how Sanzo Wada’s 1930s color combinations balance background canvas, elevated boxes, and primary accent highlights.',
+            linkText: 'Explore Color Theory Notes →'
+          },
+          {
+            id: 3,
+            type: 'box',
+            tag: 'Featured Box',
+            title: 'Card Surface & Accent Border',
+            desc: 'This box uses --surface for its card background, --surface-text for guaranteed readable ink, and --accent for its highlight border.',
+            meta: 'Surface Elevation • 1px Border',
+            action: 'Inspect Component →'
+          }
+        ],
+        nextSandboxId: 4
       };
 
-      Object.entries(vars).forEach(([key, val]) => canvas.style.setProperty(key, val));
+      // DOM References
+      const els = {
+        totalBadge: document.getElementById('totalBadge'),
+        searchInput: document.getElementById('searchInput'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        tabBtns: document.querySelectorAll('.tab-btn'),
+        favFilterBtn: document.getElementById('favFilterBtn'),
+        favCount: document.getElementById('favCount'),
+        resultsStatus: document.getElementById('resultsStatus'),
+        statusContainer: document.getElementById('statusContainer'),
+        paletteGrid: document.getElementById('paletteGrid'),
+        loadMoreWrap: document.getElementById('loadMoreWrap'),
+        loadMoreBtn: document.getElementById('loadMoreBtn'),
+        randomThemeBtn: document.getElementById('randomThemeBtn'),
+        resetThemeBtn: document.getElementById('resetThemeBtn'),
+        // Sandbox
+        sandboxCanvas: document.getElementById('sandboxCanvas'),
+        presetSelect: document.getElementById('presetSelect'),
+        copySandboxCssBtn: document.getElementById('copySandboxCssBtn'),
+        clearSandboxBtn: document.getElementById('clearSandboxBtn'),
+        addElBtns: document.querySelectorAll('[data-add-el]'),
+        // Floating Active Theme Bar
+        activeThemeBar: document.getElementById('activeThemeBar'),
+        barSwatches: document.getElementById('barSwatches'),
+        barTitle: document.getElementById('barTitle'),
+        barRoles: document.getElementById('barRoles'),
+        prevPaletteBtn: document.getElementById('prevPaletteBtn'),
+        nextPaletteBtn: document.getElementById('nextPaletteBtn'),
+        swapRoleBtn: document.getElementById('swapRoleBtn'),
+        barCopyCssBtn: document.getElementById('barCopyCssBtn'),
+        barCopyJsonBtn: document.getElementById('barCopyJsonBtn'),
+        barResetBtn: document.getElementById('barResetBtn'),
+        toastContainer: document.getElementById('toastContainer')
+      };
 
-      // Sync color picker inputs and readouts
-      document.getElementById('pickBg').value = bg;
-      document.getElementById('pickSurface').value = surface;
-      document.getElementById('pickAccent').value = accent;
-      document.getElementById('pickAccent2').value = accent2;
+      /* ========================================================================
+         COLOR & WCAG CONTRAST UTILITIES
+         ======================================================================== */
 
-      document.getElementById('hexBg').textContent = bg;
-      document.getElementById('hexSurface').textContent = surface;
-      document.getElementById('hexAccent').textContent = accent;
-      document.getElementById('hexAccent2').textContent = accent2;
-
-      renderSandbox();
-    }
-
-    // =========================================================
-    // 4. RENDER DATA-DRIVEN SANDBOX ELEMENTS
-    // =========================================================
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderSandbox() {
-      if (!elements.length) {
-        canvas.innerHTML = `<div class="sb-empty">Sandbox is empty. Click <strong>+ Header</strong>, <strong>+ Body</strong>, <strong>+ Feature Box</strong>, or <strong>+ Accent Banner</strong> above to add elements.</div>`;
-        return;
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '').trim();
+        const bigint = parseInt(clean, 16);
+        return {
+          r: (bigint >> 16) & 255,
+          g: (bigint >> 8) & 255,
+          b: bigint & 255
+        };
       }
 
-      const bgContrast = getContrastRatio(themeColors.bg, getReadableInk(themeColors.bg));
-      const surfaceContrast = getContrastRatio(themeColors.surface, getReadableInk(themeColors.surface));
-      const accentContrast = getContrastRatio(themeColors.accent, getReadableInk(themeColors.accent));
+      // Relative luminance per WCAG 2.1
+      function getLuminance(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const [rs, gs, bs] = [r, g, b].map(v => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+      }
 
-      canvas.innerHTML = elements.map((el, idx) => {
-        const controls = `
-          <div class="sb-controls">
-            <button class="sb-ctrl-btn" data-action="up" data-idx="${idx}" title="Move Up">↑</button>
-            <button class="sb-ctrl-btn" data-action="down" data-idx="${idx}" title="Move Down">↓</button>
-            <button class="sb-ctrl-btn del" data-action="remove" data-idx="${idx}" title="Delete">×</button>
+      // WCAG contrast ratio between two hex colors
+      function getContrastRatio(hex1, hex2) {
+        const l1 = getLuminance(hex1);
+        const l2 = getLuminance(hex2);
+        const lighter = Math.max(l1, l2);
+        const darker = Math.min(l1, l2);
+        return (lighter + 0.05) / (darker + 0.05);
+      }
+
+      // Pick high-contrast readable text color (#161513 or #FAF9F6) against any background
+      function getReadableText(bgHex, paletteHexes = []) {
+        const darkInk = '#161513';
+        const lightInk = '#faf9f6';
+
+        // Check if any color in the palette itself meets strong WCAG AA (>= 4.5)
+        let bestPaletteColor = null;
+        let bestRatio = 0;
+        for (const candidate of paletteHexes) {
+          const ratio = getContrastRatio(bgHex, candidate);
+          if (ratio >= 4.8 && ratio > bestRatio) {
+            bestRatio = ratio;
+            bestPaletteColor = candidate;
+          }
+        }
+        if (bestPaletteColor) return bestPaletteColor;
+
+        const darkContrast = getContrastRatio(bgHex, darkInk);
+        const lightContrast = getContrastRatio(bgHex, lightInk);
+        return darkContrast >= lightContrast ? darkInk : lightInk;
+      }
+
+      // Mix two hex colors by weight (0 to 1) for subtle surface / border derivation
+      function mixHex(hex1, hex2, weight = 0.5) {
+        const c1 = hexToRgb(hex1);
+        const c2 = hexToRgb(hex2);
+        const r = Math.round(c1.r * (1 - weight) + c2.r * weight);
+        const g = Math.round(c1.g * (1 - weight) + c2.g * weight);
+        const b = Math.round(c1.b * (1 - weight) + c2.b * weight);
+        return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+      }
+
+      /* ========================================================================
+         CLIPBOARD & TOAST FEEDBACK
+         ======================================================================== */
+
+      function copyToClipboard(text, successMsg, swatchHex = null) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(successMsg, swatchHex);
+          }).catch(() => {
+            fallbackCopy(text, successMsg, swatchHex);
+          });
+        } else {
+          fallbackCopy(text, successMsg, swatchHex);
+        }
+      }
+
+      function fallbackCopy(text, successMsg, swatchHex) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg, swatchHex);
+        } catch (err) {
+          showToast('Could not copy to clipboard');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      function showToast(message, swatchHex = null) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        if (swatchHex) {
+          const dot = document.createElement('span');
+          dot.className = 'toast-dot';
+          dot.style.backgroundColor = swatchHex;
+          toast.appendChild(dot);
+        }
+        const span = document.createElement('span');
+        span.textContent = message;
+        toast.appendChild(span);
+        els.toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-6px)';
+          toast.style.transition = 'all 0.2s ease';
+          setTimeout(() => toast.remove(), 220);
+        }, 2300);
+      }
+
+      /* ========================================================================
+         FAVORITES PERSISTENCE
+         ======================================================================== */
+
+      function loadFavorites() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_FAVS);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+              state.favorites = new Set(arr.map(Number));
+            }
+          }
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+        updateFavCountUI();
+      }
+
+      function saveFavorites() {
+        try {
+          localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify([...state.favorites]));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+        updateFavCountUI();
+      }
+
+      function toggleFavorite(id) {
+        if (state.favorites.has(id)) {
+          state.favorites.delete(id);
+          showToast(`Removed Palette #${id} from favorites`);
+        } else {
+          state.favorites.add(id);
+          showToast(`Saved Palette #${id} to favorites`);
+        }
+        saveFavorites();
+        if (state.favoritesOnly) {
+          applyFilters();
+        } else {
+          // Update button state in place without full re-render
+          const btn = document.querySelector(`.heart-btn[data-id="${id}"]`);
+          if (btn) {
+            const isFav = state.favorites.has(id);
+            btn.classList.toggle('favorited', isFav);
+            btn.setAttribute('aria-pressed', String(isFav));
+          }
+        }
+      }
+
+      function updateFavCountUI() {
+        els.favCount.textContent = state.favorites.size;
+      }
+
+      /* ========================================================================
+         DATA FETCHING & PARSING (159 COLORS -> 348 COMBINATIONS)
+         ======================================================================== */
+
+      async function fetchWithFallback(urls) {
+        let lastError = null;
+        for (const url of urls) {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+          } catch (err) {
+            lastError = err;
+          }
+        }
+        throw lastError || new Error('Failed to fetch color dataset');
+      }
+
+      async function initData() {
+        try {
+          const rawColors = await fetchWithFallback(DATA_URLS);
+          const paletteMap = new Map();
+
+          rawColors.forEach(colorObj => {
+            if (!Array.isArray(colorObj.combinations)) return;
+            colorObj.combinations.forEach(comboId => {
+              if (!paletteMap.has(comboId)) {
+                paletteMap.set(comboId, []);
+              }
+              paletteMap.get(comboId).push({
+                name: colorObj.name,
+                hex: colorObj.hex.toUpperCase(),
+                rgb: colorObj.rgb,
+                cmyk: colorObj.cmyk,
+                lab: colorObj.lab,
+                swatch: colorObj.swatch
+              });
+            });
+          });
+
+          // Sort strictly from #1 to #348
+          state.palettes = [...paletteMap.entries()]
+            .sort((a, b) => a[0] - b[0])
+            .map(([id, colors]) => ({ id, colors }));
+
+          els.totalBadge.textContent = `${state.palettes.length} Themes`;
+          els.statusContainer.hidden = true;
+          els.paletteGrid.hidden = false;
+
+          applyFilters();
+        } catch (error) {
+          els.statusContainer.innerHTML = `
+            <h2 style="color: #dc2626; margin-bottom: 8px;">Unable to Load Color Dataset</h2>
+            <p style="color: var(--text-muted); max-width: 480px; margin: 0 auto 16px;">
+              Could not connect to jsDelivr or GitHub to fetch the Sanzo Wada JSON file. Please check your internet connection and try again.
+            </p>
+            <button class="btn btn-primary" onclick="location.reload()">Retry Loading</button>
+          `;
+        }
+      }
+
+      /* ========================================================================
+         LIVE THEME PREVIEWER & WCAG ROLE ASSIGNMENT
+         ======================================================================== */
+
+      function getAssignedThemeRoles(palette, offset = 0) {
+        const hexes = palette.colors.map(c => c.hex);
+        const len = hexes.length;
+        const rotated = hexes.map((_, idx) => hexes[(idx + offset) % len]);
+
+        const bg = rotated[0];
+        let surface;
+        let accent;
+        let accent2;
+        let accent3;
+
+        if (len === 2) {
+          accent = rotated[1];
+          accent2 = rotated[1];
+          accent3 = rotated[0];
+          // Derive a clean surface tint from bg toward light/dark so cards stand out clearly
+          const isDarkBg = getLuminance(bg) < 0.35;
+          surface = isDarkBg ? mixHex(bg, '#ffffff', 0.1) : mixHex(bg, '#ffffff', 0.68);
+          if (surface.toLowerCase() === bg.toLowerCase()) {
+            surface = isDarkBg ? '#222222' : '#ffffff';
+          }
+        } else if (len === 3) {
+          surface = rotated[1];
+          accent = rotated[2];
+          accent2 = rotated[2];
+          accent3 = rotated[1];
+        } else {
+          surface = rotated[1];
+          accent = rotated[2];
+          accent2 = rotated[3];
+          accent3 = rotated[3];
+        }
+
+        // Ensure surface has subtle distinction if identical to bg
+        if (surface.toLowerCase() === bg.toLowerCase()) {
+          surface = getLuminance(bg) < 0.35 ? mixHex(bg, '#ffffff', 0.12) : mixHex(bg, '#000000', 0.05);
+        }
+
+        const text = getReadableText(bg, hexes);
+        const surfaceText = getReadableText(surface, hexes);
+        const accentText = getReadableText(accent, []);
+        const accent2Text = getReadableText(accent2, []);
+        let textMuted = mixHex(text, bg, 0.18);
+        if (getContrastRatio(bg, textMuted) < 4.5) {
+          textMuted = text;
+        }
+        let surfaceMuted = mixHex(surfaceText, surface, 0.18);
+        if (getContrastRatio(surface, surfaceMuted) < 4.5) {
+          surfaceMuted = surfaceText;
+        }
+        const surfaceAlt = mixHex(surface, surfaceText, 0.07);
+        const border = getLuminance(bg) < 0.35
+          ? 'rgba(255, 255, 255, 0.18)'
+          : 'rgba(0, 0, 0, 0.15)';
+
+        return {
+          bg,
+          surface,
+          surfaceAlt,
+          text,
+          surfaceText,
+          surfaceMuted,
+          textMuted,
+          accent,
+          accentText,
+          accent2,
+          accent2Text,
+          accent3,
+          border,
+          allHexes: rotated
+        };
+      }
+
+      function applyLiveTheme(paletteId, resetOffset = true) {
+        const palette = state.palettes.find(p => p.id === paletteId);
+        if (!palette) return;
+
+        state.activePaletteId = paletteId;
+        if (resetOffset) state.roleOffset = 0;
+
+        const roles = getAssignedThemeRoles(palette, state.roleOffset);
+        const sandboxStyle = els.sandboxCanvas.style;
+
+        sandboxStyle.setProperty('--sb-bg', roles.bg);
+        sandboxStyle.setProperty('--sb-surface', roles.surface);
+        sandboxStyle.setProperty('--sb-surface-alt', roles.surfaceAlt);
+        sandboxStyle.setProperty('--sb-text', roles.text);
+        sandboxStyle.setProperty('--sb-surface-text', roles.surfaceText);
+        sandboxStyle.setProperty('--sb-surface-muted', roles.surfaceMuted);
+        sandboxStyle.setProperty('--sb-text-muted', roles.textMuted);
+        sandboxStyle.setProperty('--sb-accent', roles.accent);
+        sandboxStyle.setProperty('--sb-accent-text', roles.accentText);
+        sandboxStyle.setProperty('--sb-accent-2', roles.accent2);
+        sandboxStyle.setProperty('--sb-accent-2-text', roles.accent2Text);
+        sandboxStyle.setProperty('--sb-accent-3', roles.accent3);
+        sandboxStyle.setProperty('--sb-border', roles.border);
+
+        // Update floating Active Theme Bar
+        els.barTitle.textContent = `Sandbox Theme: Palette #${palette.id}`;
+        els.barRoles.textContent = `BG: ${roles.bg}  •  Surface: ${roles.surface}  •  Accent: ${roles.accent}`;
+        els.barSwatches.innerHTML = palette.colors
+          .map(c => `<span class="bar-swatch-chip" style="background:${c.hex}" title="${c.name} (${c.hex})"></span>`)
+          .join('');
+        els.activeThemeBar.classList.add('visible');
+
+        // Highlight active card in grid
+        document.querySelectorAll('.palette-card').forEach(card => {
+          const isMatch = Number(card.dataset.id) === paletteId;
+          card.classList.toggle('is-active-theme', isMatch);
+          const badge = card.querySelector('.active-pill');
+          if (badge) badge.hidden = !isMatch;
+        });
+
+        renderSandbox();
+      }
+
+      function resetLiveTheme() {
+        state.activePaletteId = null;
+        state.roleOffset = 0;
+        const sandboxStyle = els.sandboxCanvas.style;
+        [
+          '--sb-bg', '--sb-surface', '--sb-surface-alt', '--sb-text',
+          '--sb-surface-text', '--sb-surface-muted', '--sb-text-muted',
+          '--sb-accent', '--sb-accent-text', '--sb-accent-2',
+          '--sb-accent-2-text', '--sb-accent-3', '--sb-border'
+        ].forEach(prop => sandboxStyle.removeProperty(prop));
+
+        els.activeThemeBar.classList.remove('visible');
+        document.querySelectorAll('.palette-card').forEach(card => {
+          card.classList.remove('is-active-theme');
+          const badge = card.querySelector('.active-pill');
+          if (badge) badge.hidden = true;
+        });
+        renderSandbox();
+        showToast('Restored default sandbox theme');
+      }
+
+      /* ========================================================================
+         EXPORT GENERATORS (CSS VARIABLES, HEX LIST, JSON)
+         ======================================================================== */
+
+      function buildCssVariables(palette, useRoleMapping = false) {
+        const lines = [
+          `/* Sanzo Wada — A Dictionary of Color Combinations #${palette.id} */`,
+          `:root {`
+        ];
+        palette.colors.forEach((c, idx) => {
+          const slug = c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          lines.push(`  --wada-${palette.id}-${idx + 1}-${slug}: ${c.hex}; /* ${c.name} */`);
+        });
+        if (useRoleMapping && state.activePaletteId === palette.id) {
+          const roles = getAssignedThemeRoles(palette, state.roleOffset);
+          lines.push(`  --theme-bg: ${roles.bg};`);
+          lines.push(`  --theme-surface: ${roles.surface};`);
+          lines.push(`  --theme-text: ${roles.text};`);
+          lines.push(`  --theme-accent: ${roles.accent};`);
+        }
+        lines.push(`}`);
+        return lines.join('\n');
+      }
+
+      function buildHexList(palette) {
+        return palette.colors.map(c => `${c.hex} (${c.name})`).join(', ');
+      }
+
+      function buildJsonExport(palette) {
+        return JSON.stringify({
+          combinationId: palette.id,
+          source: 'Sanzo Wada - A Dictionary of Color Combinations',
+          colors: palette.colors.map(c => ({
+            name: c.name,
+            hex: c.hex,
+            rgb: c.rgb,
+            cmyk: c.cmyk
+          }))
+        }, null, 2);
+      }
+
+      function buildSandboxComputedCss() {
+        const computed = getComputedStyle(els.sandboxCanvas);
+        const tokens = [
+          '--sb-bg',
+          '--sb-surface',
+          '--sb-surface-alt',
+          '--sb-surface-text',
+          '--sb-surface-muted',
+          '--sb-text',
+          '--sb-text-muted',
+          '--sb-accent',
+          '--sb-accent-text',
+          '--sb-accent-2',
+          '--sb-accent-2-text',
+          '--sb-border'
+        ];
+        const headerComment = state.activePaletteId
+          ? `/* Live UI Sandbox Tokens — Sanzo Wada Palette #${state.activePaletteId} */`
+          : `/* Live UI Sandbox Tokens — Default Studio Theme */`;
+        const lines = [headerComment, `.sandbox-theme {`];
+        tokens.forEach(token => {
+          const val = computed.getPropertyValue(token).trim();
+          if (val) {
+            lines.push(`  ${token}: ${val};`);
+          }
+        });
+        lines.push(`}`);
+        return lines.join('\n');
+      }
+
+      function stepActivePalette(delta) {
+        if (!state.palettes.length) return;
+        const pool = state.filtered.length ? state.filtered : state.palettes;
+        let idx = pool.findIndex(p => p.id === state.activePaletteId);
+        if (idx === -1) {
+          idx = 0;
+        } else {
+          idx = (idx + delta + pool.length) % pool.length;
+        }
+        const nextPalette = pool[idx];
+        applyLiveTheme(nextPalette.id, true);
+        showToast(`Sandbox Theme: Palette #${nextPalette.id}`, nextPalette.colors[0].hex);
+      }
+
+      function loadSandboxPreset(presetName) {
+        if (!presetName) return;
+        let items = [];
+        if (presetName === 'landing') {
+          items = [
+            {
+              id: state.nextSandboxId++,
+              type: 'header',
+              brand: 'Haishoku Studio',
+              nav1: 'Palettes',
+              nav2: 'Exhibitions',
+              cta: 'Get Access'
+            },
+            {
+              id: state.nextSandboxId++,
+              type: 'banner',
+              badge: '1933 Archive',
+              text: 'Explore 348 historic Japanese color harmonies for modern interfaces',
+              cta: 'Browse Catalog'
+            },
+            {
+              id: state.nextSandboxId++,
+              type: 'body',
+              eyebrow: 'Color Harmony System',
+              heading: 'Balanced Contrast Without Harshness',
+              text: 'Sanzo Wada paired muted mineral pigments with luminous accents so typography stays inviting across extended reading sessions.',
+              linkText: 'Inspect Swatch Theory →'
+            },
+            {
+              id: state.nextSandboxId++,
+              type: 'box',
+              tag: 'UI Component',
+              title: 'Elevated Surface Card',
+              desc: 'Automatically calculates readable ink against --surface while preserving border separation from the page canvas.',
+              meta: 'WCAG AA Verified • Live Tokens',
+              action: 'Copy Sandbox CSS →'
+            }
+          ];
+        } else if (presetName === 'editorial') {
+          items = [
+            {
+              id: state.nextSandboxId++,
+              type: 'header',
+              brand: 'Kōgei Journal',
+              nav1: 'Essays',
+              nav2: 'Index',
+              cta: 'Subscribe'
+            },
+            {
+              id: state.nextSandboxId++,
+              type: 'body',
+              eyebrow: 'Chapter I • Pigment & Paper',
+              heading: 'Notes on Traditional Japanese Color Combinations',
+              text: 'Originally compiled in six volumes between 1933 and 1934, Haishoku Sōkan organized 159 colors into two-, three-, and four-tone studies.',
+              linkText: 'Read Full Monograph →'
+            },
+            {
+              id: state.nextSandboxId++,
+              type: 'body',
+              eyebrow: 'Chapter II • Screen Translation',
+              heading: 'Adapting Print Swatches to Digital Surfaces',
+              text: 'Use the Swap Roles button in the floating bar to rotate which archival swatch serves as canvas background, elevated card, and primary accent.',
+              linkText: 'Compare Role Assignments →'
+            },
+            {
+              id: state.nextSandboxId++,
+              type: 'banner',
+              badge: 'Open Dataset',
+              text: 'All 348 combinations are free to export as CSS custom properties or JSON',
+              cta: 'Export Tokens'
+            }
+          ];
+        } else if (presetName === 'showcase') {
+          items = [
+            {
+              id: state.nextSandboxId++,
+              type: 'header',
+              brand: 'Wada Design System',
+              nav1: 'Tokens',
+              nav2: 'Components',
+              cta: 'Download'
+            },
+            {
+              id: state.nextSandboxId++,
+              type: 'box',
+              tag: 'Primary Card',
+              title: 'Surface & Primary Accent Pairing',
+              desc: 'Tests how --surface-text and --accent badges read together inside elevated containers.',
+              meta: 'Token Role 01 • Surface',
+              action: 'View Specification →'
+            },
+            {
+              id: state.nextSandboxId++,
+              type: 'box',
+              tag: 'Secondary Card',
+              title: 'Multi-Swatch Depth & Hierarchy',
+              desc: 'Ideal for testing 3-color and 4-color combinations where secondary accents highlight metadata pills.',
+              meta: 'Token Role 02 • Secondary Accent',
+              action: 'Test Another Palette →'
+            },
+            {
+              id: state.nextSandboxId++,
+              type: 'banner',
+              badge: 'Callout Strip',
+              text: 'High-contrast announcement bar with elevated surface CTA button',
+              cta: 'Launch Preview'
+            }
+          ];
+        }
+        state.sandboxElements = items;
+        renderSandbox();
+        showToast(`Loaded "${presetName}" preset layout`);
+      }
+
+      /* ========================================================================
+         INTERACTIVE UI SANDBOX RENDERING & MANAGEMENT
+         ======================================================================== */
+
+      function addSandboxElement(type) {
+        const id = state.nextSandboxId++;
+        if (type === 'header') {
+          state.sandboxElements.push({
+            id,
+            type: 'header',
+            brand: 'Brand Header',
+            nav1: 'Work',
+            nav2: 'About',
+            cta: 'Get Started'
+          });
+        } else if (type === 'body') {
+          state.sandboxElements.push({
+            id,
+            type: 'body',
+            eyebrow: 'Article Section',
+            heading: 'Body Section Heading',
+            text: 'Click here to edit this body paragraph. Preview any of the 348 color themes below to check readability and mood.',
+            linkText: 'Read more →'
+          });
+        } else if (type === 'box') {
+          state.sandboxElements.push({
+            id,
+            type: 'box',
+            tag: 'Component Box',
+            title: 'Container Box Title',
+            desc: 'A modular surface container with dedicated surface-ink contrast and accent highlights.',
+            meta: 'Card Surface • Adaptive Contrast',
+            action: 'View Details →'
+          });
+        } else if (type === 'banner') {
+          state.sandboxElements.push({
+            id,
+            type: 'banner',
+            badge: 'Highlight',
+            text: 'Accent Callout Banner — High visibility highlight strip',
+            cta: 'Action Button'
+          });
+        }
+        renderSandbox();
+        showToast(`Added ${type} element to sandbox`);
+      }
+
+      function moveSandboxElement(id, direction) {
+        const idx = state.sandboxElements.findIndex(item => item.id === id);
+        if (idx === -1) return;
+        const targetIdx = idx + direction;
+        if (targetIdx < 0 || targetIdx >= state.sandboxElements.length) return;
+        const [moved] = state.sandboxElements.splice(idx, 1);
+        state.sandboxElements.splice(targetIdx, 0, moved);
+        renderSandbox();
+      }
+
+      function removeSandboxElement(id) {
+        state.sandboxElements = state.sandboxElements.filter(item => item.id !== id);
+        renderSandbox();
+      }
+
+      function renderSandbox() {
+        if (!state.sandboxElements.length) {
+          els.sandboxCanvas.innerHTML = `
+            <div class="sandbox-empty">
+              Your sandbox is empty. Click <strong>+ Add Header</strong>, <strong>+ Add Body</strong>, or <strong>+ Add Box</strong> above to build a layout and test themes on it.
+            </div>
+          `;
+          return;
+        }
+
+        // Compute live WCAG contrast metrics for the active sandbox theme
+        let surfaceContrastLabel = 'AA 12.1:1 ✓';
+        let canvasContrastLabel = 'Canvas AA 14.5:1 ✓';
+        let accentContrastLabel = 'Accent AA 7.8:1 ✓';
+        if (state.activePaletteId) {
+          const activePalette = state.palettes.find(p => p.id === state.activePaletteId);
+          if (activePalette) {
+            const roles = getAssignedThemeRoles(activePalette, state.roleOffset);
+            const surfaceRatio = getContrastRatio(roles.surface, roles.surfaceText).toFixed(1);
+            const surfaceGrade = Number(surfaceRatio) >= 4.5 ? 'AA ✓' : 'Low';
+            surfaceContrastLabel = `Surface ${surfaceGrade} ${surfaceRatio}:1`;
+
+            const canvasRatio = getContrastRatio(roles.bg, roles.text).toFixed(1);
+            const canvasGrade = Number(canvasRatio) >= 4.5 ? 'AA ✓' : 'Low';
+            canvasContrastLabel = `Canvas ${canvasGrade} ${canvasRatio}:1`;
+
+            const accentRatio = getContrastRatio(roles.accent, roles.accentText).toFixed(1);
+            const accentGrade = Number(accentRatio) >= 4.5 ? 'AA ✓' : 'Low';
+            accentContrastLabel = `Accent ${accentGrade} ${accentRatio}:1`;
+          }
+        }
+
+        els.sandboxCanvas.innerHTML = state.sandboxElements.map((el, index) => {
+          const controls = `
+            <div class="sb-item-controls" contenteditable="false">
+              <button class="sb-ctrl-btn" data-sb-move="-1" data-sb-id="${el.id}" title="Move Up" ${index === 0 ? 'disabled style="opacity:0.35"' : ''}>↑</button>
+              <button class="sb-ctrl-btn" data-sb-move="1" data-sb-id="${el.id}" title="Move Down" ${index === state.sandboxElements.length - 1 ? 'disabled style="opacity:0.35"' : ''}>↓</button>
+              <button class="sb-ctrl-btn del" data-sb-del="${el.id}" title="Remove Element">&times;</button>
+            </div>
+          `;
+
+          if (el.type === 'header') {
+            return `
+              <div class="sb-item sb-header-el" data-sb-item="${el.id}">
+                ${controls}
+                <div class="sb-header-left">
+                  <span class="sb-header-dot" aria-hidden="true"></span>
+                  <div class="sb-header-brand" contenteditable="true" data-sb-field="brand">${el.brand}</div>
+                  <span class="sb-wcag-pill" title="WCAG contrast ratio between Header surface and text">${surfaceContrastLabel}</span>
+                </div>
+                <div class="sb-header-nav">
+                  <span contenteditable="true" data-sb-field="nav1">${el.nav1}</span>
+                  <span contenteditable="true" data-sb-field="nav2">${el.nav2}</span>
+                  <span class="btn btn-sm btn-primary" contenteditable="true" data-sb-field="cta">${el.cta}</span>
+                </div>
+              </div>
+            `;
+          }
+
+          if (el.type === 'body') {
+            return `
+              <div class="sb-item sb-body-el" data-sb-item="${el.id}">
+                ${controls}
+                <div class="sb-body-meta">
+                  <span class="sb-body-eyebrow" contenteditable="true" data-sb-field="eyebrow">${el.eyebrow || 'Editorial Section'}</span>
+                  <span class="sb-wcag-pill" title="WCAG contrast ratio between Canvas background and Body text">${canvasContrastLabel}</span>
+                </div>
+                <h3 class="sb-body-heading" contenteditable="true" data-sb-field="heading">${el.heading}</h3>
+                <p class="sb-body-text" contenteditable="true" data-sb-field="text">${el.text}</p>
+                <span class="sb-body-link" contenteditable="true" data-sb-field="linkText">${el.linkText || 'Explore Color Theory Notes →'}</span>
+              </div>
+            `;
+          }
+
+          if (el.type === 'box') {
+            return `
+              <div class="sb-item sb-box-el" data-sb-item="${el.id}">
+                ${controls}
+                <div class="sb-box-header">
+                  <span class="sb-box-tag" contenteditable="true" data-sb-field="tag">${el.tag}</span>
+                  <span class="sb-box-pill-2" title="WCAG contrast ratio between Box surface and Box ink">${surfaceContrastLabel}</span>
+                </div>
+                <h4 class="sb-box-title" contenteditable="true" data-sb-field="title">${el.title}</h4>
+                <p class="sb-box-desc" contenteditable="true" data-sb-field="desc">${el.desc}</p>
+                <div class="sb-box-footer">
+                  <span contenteditable="true" data-sb-field="meta">${el.meta || 'Card Surface • Adaptive Contrast'}</span>
+                  <span class="sb-box-action" contenteditable="true" data-sb-field="action">${el.action || 'View Details →'}</span>
+                </div>
+              </div>
+            `;
+          }
+
+          if (el.type === 'banner') {
+            return `
+              <div class="sb-item sb-accent-banner" data-sb-item="${el.id}">
+                ${controls}
+                <div class="sb-banner-left">
+                  <span class="sb-banner-badge" contenteditable="true" data-sb-field="badge">${el.badge || 'Highlight'}</span>
+                  <span class="sb-banner-text" contenteditable="true" data-sb-field="text">${el.text}</span>
+                </div>
+                <div class="sb-banner-right">
+                  <span class="sb-wcag-pill" title="WCAG contrast ratio between Accent fill and Banner text">${accentContrastLabel}</span>
+                  <span class="sb-banner-cta" contenteditable="true" data-sb-field="cta">${el.cta}</span>
+                </div>
+              </div>
+            `;
+          }
+
+          return '';
+        }).join('');
+      }
+
+      /* ========================================================================
+         FILTERING & RENDERING
+         ======================================================================== */
+
+      function applyFilters() {
+        const q = state.searchQuery.trim().toLowerCase().replace(/^#/, '');
+
+        state.filtered = state.palettes.filter(palette => {
+          // 1. Color count filter
+          if (state.filterCount !== 'all' && palette.colors.length !== Number(state.filterCount)) {
+            return false;
+          }
+
+          // 2. Favorites filter
+          if (state.favoritesOnly && !state.favorites.has(palette.id)) {
+            return false;
+          }
+
+          // 3. Search query (matches palette #, color name, or hex code)
+          if (q) {
+            const idMatch = String(palette.id) === q || `palette ${palette.id}`.includes(q);
+            const colorMatch = palette.colors.some(c =>
+              c.name.toLowerCase().includes(q) ||
+              c.hex.toLowerCase().replace('#', '').includes(q)
+            );
+            return idMatch || colorMatch;
+          }
+
+          return true;
+        });
+
+        state.renderedCount = 0;
+        els.paletteGrid.innerHTML = '';
+        renderGridBatch();
+      }
+
+      function createPaletteCardElement(palette) {
+        const isFav = state.favorites.has(palette.id);
+        const isActive = state.activePaletteId === palette.id;
+
+        const card = document.createElement('article');
+        card.className = `palette-card${isActive ? ' is-active-theme' : ''}`;
+        card.dataset.id = palette.id;
+
+        // Build interactive swatches (keyboard & screen-reader accessible)
+        const swatchesHtml = palette.colors.map(c => {
+          const labelColor = getReadableText(c.hex);
+          return `
+            <div
+              class="swatch-item"
+              role="button"
+              tabindex="0"
+              aria-label="Copy ${c.name} ${c.hex}"
+              style="background-color: ${c.hex}; color: ${labelColor};"
+              data-copy-hex="${c.hex}"
+              data-color-name="${c.name}"
+              title="${c.name} — ${c.hex} | CMYK(${c.cmyk.join(', ')}) — Click or press Enter to copy HEX"
+            >
+              <span class="swatch-label">${c.hex}</span>
+            </div>
+          `;
+        }).join('');
+
+        // Build color legend rows (keyboard & screen-reader accessible)
+        const rowsHtml = palette.colors.map(c => `
+          <div
+            class="swatch-row"
+            role="button"
+            tabindex="0"
+            aria-label="Copy ${c.name} ${c.hex}"
+            data-copy-hex="${c.hex}"
+            data-color-name="${c.name}"
+            title="Click or press Enter to copy ${c.hex}"
+          >
+            <div class="swatch-name-wrap">
+              <span class="dot" style="background-color: ${c.hex};"></span>
+              <span class="swatch-name">${c.name}</span>
+            </div>
+            <div class="swatch-meta">
+              <span class="cmyk-tag">CMYK ${c.cmyk.join('/')}</span>
+              <span>${c.hex}</span>
+            </div>
+          </div>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="card-badges">
+              <span class="palette-num">#${palette.id}</span>
+              <span class="color-count-tag">${palette.colors.length} Colors</span>
+              <span class="active-pill" ${isActive ? '' : 'hidden'}>Active</span>
+            </div>
+            <button
+              class="heart-btn ${isFav ? 'favorited' : ''}"
+              data-id="${palette.id}"
+              aria-label="Favorite Palette #${palette.id}"
+              aria-pressed="${isFav}"
+              title="Save to Favorites"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.1">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="swatch-strip">${swatchesHtml}</div>
+
+          <div class="swatch-details">${rowsHtml}</div>
+
+          <div class="card-actions">
+            <button class="btn btn-sm btn-primary" data-action="preview" data-id="${palette.id}">
+              Preview Theme
+            </button>
+            <button class="btn btn-sm" data-action="copy-css" data-id="${palette.id}">
+              Copy CSS
+            </button>
+            <button class="btn btn-sm" data-action="copy-hex" data-id="${palette.id}">
+              Copy Hex List
+            </button>
           </div>
         `;
 
-        if (el.type === 'header') {
-          return `
-            <div class="sb-item sb-header">
-              ${controls}
-              <div class="sb-brand">
-                <span class="sb-brand-dot"></span>
-                <span contenteditable="true" data-idx="${idx}" data-field="brand">${escapeHtml(el.brand)}</span>
-              </div>
-              <nav class="sb-nav">
-                <span contenteditable="true" data-idx="${idx}" data-field="nav1">${escapeHtml(el.nav1)}</span>
-                <span contenteditable="true" data-idx="${idx}" data-field="nav2">${escapeHtml(el.nav2)}</span>
-                <span class="contrast-pill">Surface ${surfaceContrast}:1</span>
-                <span class="sb-header-cta" contenteditable="true" data-idx="${idx}" data-field="cta">${escapeHtml(el.cta)}</span>
-              </nav>
-            </div>
-          `;
-        }
-
-        if (el.type === 'body') {
-          return `
-            <div class="sb-item sb-body">
-              ${controls}
-              <div class="sb-eyebrow-row">
-                <span class="sb-eyebrow" contenteditable="true" data-idx="${idx}" data-field="eyebrow">${escapeHtml(el.eyebrow)}</span>
-                <span class="contrast-pill">Canvas ${bgContrast}:1</span>
-              </div>
-              <h2 contenteditable="true" data-idx="${idx}" data-field="heading">${escapeHtml(el.heading)}</h2>
-              <p>
-                <span contenteditable="true" data-idx="${idx}" data-field="text">${escapeHtml(el.text)}</span>
-                <span class="sb-inline-link" contenteditable="true" data-idx="${idx}" data-field="linkText">${escapeHtml(el.linkText)}</span>
-              </p>
-            </div>
-          `;
-        }
-
-        if (el.type === 'box') {
-          return `
-            <div class="sb-item sb-box">
-              ${controls}
-              <div class="sb-box-top">
-                <span class="sb-badge" contenteditable="true" data-idx="${idx}" data-field="badge">${escapeHtml(el.badge)}</span>
-                <span class="sb-badge-secondary" contenteditable="true" data-idx="${idx}" data-field="tag">${escapeHtml(el.tag)} • ${surfaceContrast}:1</span>
-              </div>
-              <h3 contenteditable="true" data-idx="${idx}" data-field="title">${escapeHtml(el.title)}</h3>
-              <p contenteditable="true" data-idx="${idx}" data-field="desc">${escapeHtml(el.desc)}</p>
-              <div class="sb-box-footer" contenteditable="true" data-idx="${idx}" data-field="footer">${escapeHtml(el.footer)}</div>
-            </div>
-          `;
-        }
-
-        if (el.type === 'banner') {
-          return `
-            <div class="sb-item sb-banner">
-              ${controls}
-              <div class="sb-banner-left">
-                <span class="sb-banner-tag" contenteditable="true" data-idx="${idx}" data-field="tag">${escapeHtml(el.tag)}</span>
-                <span class="sb-banner-text" contenteditable="true" data-idx="${idx}" data-field="text">${escapeHtml(el.text)}</span>
-                <span class="contrast-pill">Accent ${accentContrast}:1</span>
-              </div>
-              <span class="sb-banner-cta" contenteditable="true" data-idx="${idx}" data-field="cta">${escapeHtml(el.cta)}</span>
-            </div>
-          `;
-        }
-
-        return '';
-      }).join('');
-    }
-
-    // =========================================================
-    // 5. EVENT LISTENERS (Add, Reorder, Inline Edit, Pickers)
-    // =========================================================
-    document.querySelectorAll('[data-add]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const type = btn.dataset.add;
-        const templates = {
-          header: { type: 'header', brand: 'Brand Name', nav1: 'Work', nav2: 'Contact', cta: 'Action' },
-          body: { type: 'body', eyebrow: 'Section Label', heading: 'Editable Section Heading', text: 'Click anywhere in this paragraph to edit your copy live.', linkText: 'Read more →' },
-          box: { type: 'box', badge: 'Feature', tag: 'New', title: 'Card Component Title', desc: 'A clean elevated container styled with --sb-surface.', footer: 'Learn more →' },
-          banner: { type: 'banner', tag: 'Update', text: 'Highlight an announcement or call-to-action.', cta: 'Explore' }
-        };
-        elements.push({ id: `el-${Date.now()}`, ...templates[type] });
-        renderSandbox();
-      });
-    });
-
-    // Reorder & Delete delegation
-    canvas.addEventListener('click', e => {
-      const btn = e.target.closest('[data-action]');
-      if (!btn) return;
-      const idx = Number(btn.dataset.idx);
-      const action = btn.dataset.action;
-
-      if (action === 'up' && idx > 0) {
-        [elements[idx - 1], elements[idx]] = [elements[idx], elements[idx - 1]];
-      } else if (action === 'down' && idx < elements.length - 1) {
-        [elements[idx + 1], elements[idx]] = [elements[idx], elements[idx + 1]];
-      } else if (action === 'remove') {
-        elements.splice(idx, 1);
+        return card;
       }
-      renderSandbox();
-    });
 
-    // Inline text sync
-    canvas.addEventListener('input', e => {
-      const target = e.target;
-      if (!target.hasAttribute('contenteditable')) return;
-      const idx = Number(target.dataset.idx);
-      const field = target.dataset.field;
-      if (elements[idx] && field) {
-        elements[idx][field] = target.innerText;
+      function renderGridBatch() {
+        const total = state.filtered.length;
+
+        if (total === 0) {
+          els.resultsStatus.textContent = `Showing 0 of ${state.palettes.length} color themes`;
+          els.loadMoreWrap.hidden = true;
+          els.paletteGrid.innerHTML = `
+            <div class="state-box" style="grid-column: 1 / -1;">
+              <h3>No matching color themes found</h3>
+              <p style="color: var(--text-muted); margin: 8px 0 16px;">Try clearing your search term or switching filter tabs.</p>
+              <button class="btn btn-primary" id="clearAllFiltersBtn">Clear Filters</button>
+            </div>
+          `;
+          const clearBtn = document.getElementById('clearAllFiltersBtn');
+          if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+              state.searchQuery = '';
+              state.filterCount = 'all';
+              state.favoritesOnly = false;
+              els.searchInput.value = '';
+              els.clearSearchBtn.classList.remove('visible');
+              els.favFilterBtn.classList.remove('active');
+              els.favFilterBtn.setAttribute('aria-pressed', 'false');
+              els.tabBtns.forEach(b => {
+                const isAll = b.dataset.filter === 'all';
+                b.classList.toggle('active', isAll);
+                b.setAttribute('aria-selected', String(isAll));
+              });
+              applyFilters();
+            });
+          }
+          return;
+        }
+
+        const nextEnd = Math.min(state.renderedCount + BATCH_SIZE, total);
+        const fragment = document.createDocumentFragment();
+
+        for (let i = state.renderedCount; i < nextEnd; i++) {
+          fragment.appendChild(createPaletteCardElement(state.filtered[i]));
+        }
+
+        els.paletteGrid.appendChild(fragment);
+        state.renderedCount = nextEnd;
+
+        const remaining = total - state.renderedCount;
+        els.resultsStatus.textContent = `Showing ${state.renderedCount} of ${total} matching themes (${state.palettes.length} total)`;
+
+        if (remaining > 0) {
+          els.loadMoreWrap.hidden = false;
+          els.loadMoreBtn.textContent = `Load More Palettes (${remaining} remaining)`;
+        } else {
+          els.loadMoreWrap.hidden = true;
+        }
       }
-    });
 
-    // Color picker bindings
-    const pickerMap = [
-      ['pickBg', 'bg'],
-      ['pickSurface', 'surface'],
-      ['pickAccent', 'accent'],
-      ['pickAccent2', 'accent2']
-    ];
+      /* ========================================================================
+         EVENT LISTENERS
+         ======================================================================== */
 
-    pickerMap.forEach(([id, key]) => {
-      document.getElementById(id).addEventListener('input', e => {
-        themeColors[key] = e.target.value;
-        applyTheme();
-      });
-    });
+      function bindEvents() {
+        // Search input
+        els.searchInput.addEventListener('input', e => {
+          state.searchQuery = e.target.value;
+          els.clearSearchBtn.classList.toggle('visible', state.searchQuery.length > 0);
+          applyFilters();
+        });
 
-    // Rotate active 4 colors across roles
-    document.getElementById('btnRotate').addEventListener('click', () => {
-      const { bg, surface, accent, accent2 } = themeColors;
-      themeColors = { bg: surface, surface: accent, accent: accent2, accent2: bg };
-      applyTheme();
-    });
+        els.clearSearchBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          els.searchInput.value = '';
+          els.clearSearchBtn.classList.remove('visible');
+          els.searchInput.focus();
+          applyFilters();
+        });
 
-    // Copy scoped CSS variables
-    document.getElementById('btnCopyCss').addEventListener('click', () => {
-      const s = canvas.style;
-      const css = `:root {\n` +
-        `  --sb-bg: ${s.getPropertyValue('--sb-bg')};\n` +
-        `  --sb-surface: ${s.getPropertyValue('--sb-surface')};\n` +
-        `  --sb-accent: ${s.getPropertyValue('--sb-accent')};\n` +
-        `  --sb-accent-2: ${s.getPropertyValue('--sb-accent-2')};\n` +
-        `  --sb-text: ${s.getPropertyValue('--sb-text')};\n` +
-        `  --sb-surface-text: ${s.getPropertyValue('--sb-surface-text')};\n` +
-        `  --sb-accent-text: ${s.getPropertyValue('--sb-accent-text')};\n` +
-        `  --sb-border: ${s.getPropertyValue('--sb-border')};\n` +
-        `}`;
-      navigator.clipboard.writeText(css);
-      showToast('Copied CSS variables!');
-    });
+        // Filter tabs (All, 2-Color, 3-Color, 4-Color)
+        els.tabBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            els.tabBtns.forEach(b => {
+              b.classList.remove('active');
+              b.setAttribute('aria-selected', 'false');
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            state.filterCount = btn.dataset.filter;
+            applyFilters();
+          });
+        });
 
-    document.getElementById('btnResetDemo').addEventListener('click', () => {
-      elements = structuredClone(DEFAULT_ELEMENTS);
+        // Favorites Only toggle
+        els.favFilterBtn.addEventListener('click', () => {
+          state.favoritesOnly = !state.favoritesOnly;
+          els.favFilterBtn.classList.toggle('active', state.favoritesOnly);
+          els.favFilterBtn.setAttribute('aria-pressed', String(state.favoritesOnly));
+          applyFilters();
+        });
+
+        // Load More button + IntersectionObserver infinite scroll
+        els.loadMoreBtn.addEventListener('click', renderGridBatch);
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(entries => {
+            if (entries[0].isIntersecting && state.renderedCount < state.filtered.length) {
+              renderGridBatch();
+            }
+          }, { rootMargin: '320px' });
+          observer.observe(els.loadMoreWrap);
+        }
+
+        // Keyboard accessibility (Enter / Space) on swatches and legend rows
+        els.paletteGrid.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const swatchTarget = e.target.closest('[data-copy-hex]');
+            if (swatchTarget) {
+              e.preventDefault();
+              const hex = swatchTarget.dataset.copyHex;
+              const name = swatchTarget.dataset.colorName;
+              copyToClipboard(hex, `Copied ${hex} (${name})`, hex);
+            }
+          }
+        });
+
+        // Delegated click events on Palette Grid
+        els.paletteGrid.addEventListener('click', e => {
+          // 1. Copy individual swatch HEX
+          const swatchTarget = e.target.closest('[data-copy-hex]');
+          if (swatchTarget) {
+            const hex = swatchTarget.dataset.copyHex;
+            const name = swatchTarget.dataset.colorName;
+            copyToClipboard(hex, `Copied ${hex} (${name})`, hex);
+            return;
+          }
+
+          // 2. Favorite heart button
+          const heartBtn = e.target.closest('.heart-btn');
+          if (heartBtn) {
+            const id = Number(heartBtn.dataset.id);
+            toggleFavorite(id);
+            // Update SVG fill immediately
+            const svg = heartBtn.querySelector('svg');
+            if (svg) {
+              svg.setAttribute('fill', state.favorites.has(id) ? 'currentColor' : 'none');
+            }
+            return;
+          }
+
+          // 3. Card Action buttons
+          const actionBtn = e.target.closest('[data-action]');
+          if (actionBtn) {
+            const id = Number(actionBtn.dataset.id);
+            const action = actionBtn.dataset.action;
+            const palette = state.palettes.find(p => p.id === id);
+            if (!palette) return;
+
+            if (action === 'preview') {
+              applyLiveTheme(id, true);
+              els.sandboxCanvas.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              showToast(`Applied Palette #${id} to Live UI Sandbox`, palette.colors[0].hex);
+            } else if (action === 'copy-css') {
+              copyToClipboard(buildCssVariables(palette, true), `Copied CSS variables for Palette #${id}`);
+            } else if (action === 'copy-hex') {
+              copyToClipboard(buildHexList(palette), `Copied HEX list for Palette #${id}`);
+            }
+          }
+        });
+
+        // Header Random & Reset buttons
+        els.randomThemeBtn.addEventListener('click', () => {
+          const pool = state.filtered.length ? state.filtered : state.palettes;
+          if (!pool.length) return;
+          const randomPalette = pool[Math.floor(Math.random() * pool.length)];
+          applyLiveTheme(randomPalette.id, true);
+          els.sandboxCanvas.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          showToast(`Applied Random Palette #${randomPalette.id} to Sandbox`, randomPalette.colors[0].hex);
+        });
+
+        els.resetThemeBtn.addEventListener('click', resetLiveTheme);
+
+        // Sandbox Preset Selector, Copy Sandbox CSS & Add / Clear buttons
+        els.presetSelect.addEventListener('change', e => {
+          if (e.target.value) {
+            loadSandboxPreset(e.target.value);
+            e.target.value = '';
+          }
+        });
+
+        els.copySandboxCssBtn.addEventListener('click', () => {
+          copyToClipboard(buildSandboxComputedCss(), 'Copied computed --sb-* Sandbox CSS tokens');
+        });
+
+        els.addElBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            addSandboxElement(btn.dataset.addEl);
+          });
+        });
+
+        els.clearSandboxBtn.addEventListener('click', () => {
+          state.sandboxElements = [];
+          renderSandbox();
+          showToast('Cleared sandbox elements');
+        });
+
+        // Sandbox Canvas Delegated Controls (Move Up, Move Down, Delete) & Inline Text Editing
+        els.sandboxCanvas.addEventListener('click', e => {
+          const moveBtn = e.target.closest('[data-sb-move]');
+          if (moveBtn) {
+            const id = Number(moveBtn.dataset.sbId);
+            const dir = Number(moveBtn.dataset.sbMove);
+            moveSandboxElement(id, dir);
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-sb-del]');
+          if (delBtn) {
+            const id = Number(delBtn.dataset.sbDel);
+            removeSandboxElement(id);
+          }
+        });
+
+        els.sandboxCanvas.addEventListener('input', e => {
+          const fieldEl = e.target.closest('[data-sb-field]');
+          const itemEl = e.target.closest('[data-sb-item]');
+          if (!fieldEl || !itemEl) return;
+          const id = Number(itemEl.dataset.sbItem);
+          const field = fieldEl.dataset.sbField;
+          const targetObj = state.sandboxElements.find(item => item.id === id);
+          if (targetObj) {
+            targetObj[field] = fieldEl.textContent;
+          }
+        });
+
+        // Floating Active Theme Bar Controls
+        els.prevPaletteBtn.addEventListener('click', () => stepActivePalette(-1));
+        els.nextPaletteBtn.addEventListener('click', () => stepActivePalette(1));
+
+        // Keyboard Left/Right Arrow stepping when an active theme is open (outside text inputs)
+        document.addEventListener('keydown', e => {
+          if (!state.activePaletteId) return;
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          const isEditing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable);
+          if (isEditing) return;
+
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stepActivePalette(-1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stepActivePalette(1);
+          }
+        });
+
+        els.swapRoleBtn.addEventListener('click', () => {
+          if (!state.activePaletteId) return;
+          const palette = state.palettes.find(p => p.id === state.activePaletteId);
+          if (!palette) return;
+          state.roleOffset = (state.roleOffset + 1) % palette.colors.length;
+          applyLiveTheme(state.activePaletteId, false);
+          showToast('Cycled sandbox color role assignments');
+        });
+
+        els.barCopyCssBtn.addEventListener('click', () => {
+          if (!state.activePaletteId) return;
+          const palette = state.palettes.find(p => p.id === state.activePaletteId);
+          if (palette) {
+            copyToClipboard(buildCssVariables(palette, true), `Copied CSS variables for Palette #${palette.id}`);
+          }
+        });
+
+        els.barCopyJsonBtn.addEventListener('click', () => {
+          if (!state.activePaletteId) return;
+          const palette = state.palettes.find(p => p.id === state.activePaletteId);
+          if (palette) {
+            copyToClipboard(buildJsonExport(palette), `Copied JSON for Palette #${palette.id}`);
+          }
+        });
+
+        els.barResetBtn.addEventListener('click', resetLiveTheme);
+      }
+
+      /* ========================================================================
+         BOOTSTRAP
+         ======================================================================== */
+      loadFavorites();
       renderSandbox();
-    });
-
-    document.getElementById('btnClear').addEventListener('click', () => {
-      elements = [];
-      renderSandbox();
-    });
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      setTimeout(() => toastEl.classList.remove('show'), 2000);
-    }
-
-    // Initialize
-    applyTheme();
+      bindEvents();
+      initData();
+    })();
   </script>
 </body>
 </html>
